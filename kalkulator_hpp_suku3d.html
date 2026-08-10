@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator HPP · SUKU3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0C3B3B;
+  --ink-2:#124A49;
+  --ink-3:#1B5F5C;
+  --paper:#FBF7EC;
+  --paper-2:#F1EADA;
+  --line:rgba(12,59,59,0.14);
+  --amber:#E2A238;
+  --amber-dark:#B97A1E;
+  --mint:#7FC9AE;
+  --coral:#E2653B;
+  --ok-bg:#EAF6EE; --ok-tx:#1F7A46;
+  --warn-bg:#FBF1DF; --warn-tx:#9C6A12;
+  --bad-bg:#FBEAE7; --bad-tx:#B23A22;
+  --font-display:'Baloo 2',system-ui,sans-serif;
+  --font-body:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0}
+.suku-wrap{
+  font-family:var(--font-body);
+  background:
+    radial-gradient(ellipse 900px 500px at 8% -10%, rgba(226,162,56,0.16), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(127,201,174,0.14), transparent 55%),
+    linear-gradient(160deg,var(--ink) 0%,var(--ink-2) 55%,var(--ink-3) 100%);
+  color:var(--paper);
+  padding:28px 16px 60px;
+  border-radius:20px;
+}
+.suku-inner{max-width:760px;margin:0 auto}
+
+/* header */
+.suku-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.suku-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--amber);padding:4px 10px;border-radius:100px;font-weight:600}
+.suku-title{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,5vw,34px);margin:10px 0 4px;letter-spacing:.2px}
+.suku-sub{font-size:14px;color:rgba(251,247,236,0.72);max-width:46ch;line-height:1.5}
+.suku-tag-chip{font-size:12px;color:var(--paper);background:rgba(251,247,236,0.1);border:1px solid rgba(251,247,236,0.25);padding:6px 12px;border-radius:100px;white-space:nowrap}
+
+/* card */
+.suku-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 18px 20px;margin-bottom:16px;box-shadow:0 12px 30px -14px rgba(0,0,0,0.35)}
+.suku-card h3{font-family:var(--font-display);font-size:18px;margin:0 0 3px;display:flex;align-items:center;gap:8px;font-weight:600}
+.suku-card .suku-helper{font-size:12.5px;color:#5C6B6A;margin:2px 0 14px}
+.suku-icon{width:20px;height:20px;flex:none}
+
+details.suku-card{padding:14px 18px}
+details.suku-card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-display);font-size:17px;font-weight:600}
+details.suku-card summary::-webkit-details-marker{display:none}
+details.suku-card summary .chev{transition:transform .2s ease;color:var(--ink-3)}
+details.suku-card[open] summary .chev{transform:rotate(180deg)}
+details.suku-card summary .suku-badge{font-size:11px;font-weight:600;background:var(--paper-2);color:var(--ink-3);padding:3px 9px;border-radius:100px;margin-left:8px}
+
+.suku-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px 12px}
+.suku-field label{display:block;font-size:12px;color:#5C6B6A;margin-bottom:4px;font-weight:600}
+.suku-field input{
+  width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);
+  font-family:var(--font-body);font-size:14px;color:var(--ink);background:#fff;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.suku-field input:focus{outline:none;border-color:var(--amber-dark);box-shadow:0 0 0 3px rgba(226,162,56,0.22)}
+.suku-field.suku-hero-field input{font-family:var(--font-display);font-weight:600;font-size:16px}
+
+.suku-note-inline{font-size:12px;color:#5C6B6A;margin:12px 0 0;line-height:1.7}
+.suku-note-inline b{color:var(--ink)}
+
+/* breakdown */
+.suku-breakdown-box{background:var(--paper-2);border-radius:12px;padding:4px 14px}
+.suku-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(12,59,59,0.18);font-size:14px}
+.suku-row.muted{color:#6E7B79;font-size:12.5px}
+.suku-row:last-child{border-bottom:none}
+.suku-row .v{font-variant-numeric:tabular-nums;font-weight:500}
+.suku-row.total{border-top:2px solid var(--ink);border-bottom:none;margin-top:2px;padding-top:11px;font-weight:700}
+
+/* hpp ticket - signature element */
+.suku-ticket{
+  position:relative;background:linear-gradient(135deg,var(--ink) 0%,var(--ink-3) 100%);
+  color:var(--paper);border-radius:16px;padding:20px 22px;margin-bottom:16px;
+  display:flex;align-items:center;gap:16px;overflow:hidden;
+}
+.suku-ticket::before{
+  content:"";position:absolute;left:-11px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;border-radius:50%;background:var(--ink-2);
+  box-shadow:inset 0 0 0 2px rgba(251,247,236,0.15);
+}
+.suku-ticket::after{
+  content:"";position:absolute;left:16px;top:0;bottom:0;width:0;
+  border-left:2px dashed rgba(251,247,236,0.28);
+}
+.suku-ticket-hole{width:34px;height:34px;border-radius:50%;background:var(--ink-2);border:2px dashed rgba(251,247,236,0.35);flex:none;margin-left:6px}
+.suku-ticket-body{padding-left:8px}
+.suku-ticket-label{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--amber);font-weight:600}
+.suku-ticket-name{font-family:var(--font-display);font-size:15px;color:rgba(251,247,236,0.85);margin-top:2px}
+.suku-ticket-value{font-family:var(--font-display);font-size:30px;font-weight:700;margin:2px 0}
+.suku-ticket-note{font-size:12.5px;color:rgba(251,247,236,0.65)}
+
+/* price cards */
+.suku-price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.suku-price-card{background:var(--paper-2);border:1.5px solid transparent;border-radius:14px;padding:14px;text-align:center}
+.suku-price-card.reco{background:#fff;border-color:var(--amber-dark);position:relative}
+.suku-price-card.reco::before{content:"disarankan";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--amber);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:100px}
+.suku-price-label{font-size:12px;color:#5C6B6A;font-weight:600}
+.suku-price-value{font-family:var(--font-display);font-size:20px;font-weight:700;margin:5px 0 2px;color:var(--ink)}
+.suku-price-margin{font-size:11.5px;color:#7A8785}
+
+.suku-alert{padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:12px}
+.suku-alert.ok{background:var(--ok-bg);color:var(--ok-tx)}
+.suku-alert.warn{background:var(--warn-bg);color:var(--warn-tx)}
+.suku-alert.bad{background:var(--bad-bg);color:var(--bad-tx)}
+.suku-alert b{font-weight:700}
+
+/* bep */
+.suku-bep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.suku-bep-card{background:var(--paper-2);border-radius:12px;padding:14px}
+.suku-bep-value{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--ink-3)}
+.suku-bep-desc{font-size:12px;color:#5C6B6A;line-height:1.6;margin-top:4px}
+.suku-bep-desc strong{color:var(--ink)}
+
+/* save section */
+.suku-save-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.suku-save-row .suku-field{flex:1;min-width:220px}
+.suku-btn{
+  font-family:var(--font-body);font-weight:700;font-size:14px;color:var(--ink);
+  background:var(--amber);border:none;padding:11px 20px;border-radius:11px;cursor:pointer;
+  transition:transform .12s ease, background .15s ease;white-space:nowrap;
+}
+.suku-btn:hover{background:var(--amber-dark);color:var(--paper)}
+.suku-btn:active{transform:scale(0.97)}
+.suku-btn:disabled{opacity:.55;cursor:progress}
+.suku-status{font-size:13px;margin-top:10px}
+.suku-howto{font-size:12.5px;color:#5C6B6A;line-height:1.7;background:var(--paper-2);border-radius:10px;padding:12px 14px;margin-top:12px}
+.suku-howto code{background:#fff;border-radius:5px;padding:1px 6px;font-size:11.5px;border:1px solid var(--line)}
+
+@media (max-width:480px){
+  .suku-ticket{flex-direction:row;padding:16px}
+  .suku-ticket-value{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="suku-wrap">
+<div class="suku-inner">
+
+  <div class="suku-hero">
+    <div>
+      <span class="suku-eyebrow">SUKU3D · workshop tools</span>
+      <div class="suku-title">Kalkulator HPP &amp; Harga Jual</div>
+      <div class="suku-sub">Hitung modal, saran harga, dan titik impas per produk cetak — lalu simpan ke katalog spreadsheet dalam satu klik.</div>
+    </div>
+    <div class="suku-tag-chip">🖨️ Bambu Lab A1 Combo</div>
+  </div>
+
+  <details class="suku-card" open>
+    <summary>
+      <span>⚙️ Pengaturan mesin &amp; asumsi</span>
+      <span class="suku-badge">sudah diisi untuk A1 Combo</span>
+      <span class="chev">⌄</span>
+    </summary>
+    <p class="suku-helper" style="margin-top:10px">Atur sekali di awal. Angka-angka ini jarang berubah.</p>
+    <div class="suku-grid">
+      <div class="suku-field"><label>Daya printer (Watt)</label><input type="number" id="watt" value="95" step="1"></div>
+      <div class="suku-field"><label>Tarif listrik (Rp/kWh)</label><input type="number" id="tarif" value="1444.70" step="0.01"></div>
+      <div class="suku-field"><label>Harga filamen (Rp/kg)</label><input type="number" id="hargaFil" value="200000" step="1000"></div>
+      <div class="suku-field"><label>Harga mesin (Rp)</label><input type="number" id="hargaMesin" value="8700000" step="100000"></div>
+      <div class="suku-field"><label>Umur pakai (jam cetak)</label><input type="number" id="umurMesin" value="8000" step="500"></div>
+      <div class="suku-field"><label>Perawatan (Rp/jam)</label><input type="number" id="rawat" value="360" step="10"></div>
+      <div class="suku-field"><label>Kegagalan &amp; buangan (%)</label><input type="number" id="rateGagal" value="10" step="1"></div>
+      <div class="suku-field"><label>Upah tenaga (Rp/jam)</label><input type="number" id="upah" value="15000" step="1000"></div>
+      <div class="suku-field"><label>Transport/overhead (Rp/batch)</label><input type="number" id="transport" value="3000" step="500"></div>
+      <div class="suku-field"><label>Biaya tetap bulanan (Rp)</label><input type="number" id="fixed" value="350000" step="50000"></div>
+      <div class="suku-field"><label>Margin lantai (%)</label><input type="number" id="mFloor" value="15" step="1"></div>
+      <div class="suku-field"><label>Margin rekomendasi (%)</label><input type="number" id="mReco" value="30" step="1"></div>
+      <div class="suku-field"><label>Margin premium (%)</label><input type="number" id="mPrem" value="60" step="1"></div>
+    </div>
+    <p id="asumsiCalc" class="suku-note-inline"></p>
+  </details>
+
+  <div class="suku-card">
+    <h3>📦 Input produk</h3>
+    <p class="suku-helper">Ambil waktu cetak &amp; gram dari estimasi slicer (Bambu Studio).</p>
+    <div class="suku-grid">
+      <div class="suku-field suku-hero-field" style="grid-column:1/-1">
+        <label>Nama produk</label>
+        <input type="text" id="namaProduk" placeholder="mis. Gantungan Kunci Kapibara — Varian Daun" autocomplete="off">
+      </div>
+      <div class="suku-field"><label>Waktu cetak (menit)</label><input type="number" id="waktu" value="240" step="5"></div>
+      <div class="suku-field"><label>Filamen terpakai (gram)</label><input type="number" id="gram" value="50" step="1"></div>
+      <div class="suku-field"><label>Jumlah pcs sekali cetak</label><input type="number" id="pcs" value="4" step="1"></div>
+      <div class="suku-field"><label>Kerja aktif (menit/batch)</label><input type="number" id="kerja" value="20" step="1"></div>
+      <div class="suku-field"><label>Bahan tambahan (Rp/pcs)</label><input type="number" id="tambahan" value="500" step="100"></div>
+      <div class="suku-field"><label>Harga pasar/kompetitor (Rp)</label><input type="number" id="pasar" value="0" step="500"></div>
+    </div>
+  </div>
+
+  <div class="suku-card">
+    <h3>🧾 Rincian biaya batch</h3>
+    <div style="font-size:12.5px;color:#5C6B6A;margin-bottom:10px" id="pcsLabel"></div>
+    <div class="suku-breakdown-box"><div id="breakdown"></div></div>
+  </div>
+
+  <div class="suku-ticket">
+    <div class="suku-ticket-hole"></div>
+    <div class="suku-ticket-body">
+      <div class="suku-ticket-label">HPP per pcs</div>
+      <div class="suku-ticket-name" id="hNamaProduk">Produk belum diberi nama</div>
+      <div class="suku-ticket-value" id="hHpp"></div>
+      <div class="suku-ticket-note" id="hHppNote"></div>
+    </div>
+  </div>
+
+  <div class="suku-card">
+    <h3>🏷️ Saran harga jual</h3>
+    <div class="suku-price-grid" style="margin-bottom:12px">
+      <div class="suku-price-card">
+        <div class="suku-price-label">Lantai (minimum)</div>
+        <div class="suku-price-value" id="pFloor"></div>
+        <div class="suku-price-margin" id="pFloorM"></div>
+      </div>
+      <div class="suku-price-card reco">
+        <div class="suku-price-label">Rekomendasi</div>
+        <div class="suku-price-value" id="pReco"></div>
+        <div class="suku-price-margin" id="pRecoM"></div>
+      </div>
+      <div class="suku-price-card">
+        <div class="suku-price-label">Premium</div>
+        <div class="suku-price-value" id="pPrem"></div>
+        <div class="suku-price-margin" id="pPremM"></div>
+      </div>
+    </div>
+    <div id="pasarNote"></div>
+  </div>
+
+  <div class="suku-card">
+    <h3>📊 Titik impas (BEP)</h3>
+    <div class="suku-bep-grid">
+      <div class="suku-bep-card">
+        <div class="suku-bep-value" id="bepMesin"></div>
+        <div class="suku-bep-desc"><strong>Balik modal mesin.</strong> Pcs produk ini yang harus terjual untuk menutup harga printer.</div>
+      </div>
+      <div class="suku-bep-card">
+        <div class="suku-bep-value" id="bepBulan"></div>
+        <div class="suku-bep-desc"><strong>BEP operasional/bulan.</strong> Pcs per bulan untuk menutup biaya tetap. Di atas ini = untung.</div>
+      </div>
+    </div>
+    <div id="labaNote"></div>
+  </div>
+
+  <div class="suku-card">
+    <h3>📤 Simpan ke Google Sheets</h3>
+    <p class="suku-helper">Kirim hasil perhitungan produk ini sebagai satu baris ke spreadsheet katalog kamu.</p>
+    <div class="suku-save-row">
+      <div class="suku-field">
+        <label>URL Web App Google Apps Script</label>
+        <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      </div>
+      <button class="suku-btn" id="btnSave" type="button">Simpan ke Spreadsheet</button>
+    </div>
+    <div id="saveStatus" class="suku-status"></div>
+
+    <details style="margin-top:4px">
+      <summary style="cursor:pointer;font-size:12.5px;color:var(--ink-3);font-weight:600">Belum punya URL-nya? Lihat cara setup (sekali saja)</summary>
+      <div class="suku-howto">
+        1. Buka Google Sheet katalog kamu → menu <code>Ekstensi → Apps Script</code>.<br>
+        2. Hapus isi editor, tempel kode berikut, lalu <code>Deploy → New deployment → Web app</code> dengan akses "Anyone".<br>
+        3. Salin URL <code>/exec</code> yang muncul, tempel ke kolom di atas.
+        <pre style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11px;overflow:auto;margin-top:8px">function doPost(e){
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var d = JSON.parse(e.postData.contents);
+  sh.appendRow([d.tanggal, d.namaProduk, d.hpp, d.hargaFloor, d.hargaReco, d.hargaPrem, d.bepMesin, d.bepBulan]);
+  return ContentService.createTextOutput("ok");
+}</pre>
+      </div>
+    </details>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var val=function(id){return parseFloat($(id).value)||0;};
+var rp=function(n){return "Rp "+Math.round(n).toLocaleString("id-ID");};
+var rp2=function(n){return "Rp "+n.toLocaleString("id-ID",{maximumFractionDigits:2});};
+var row=function(l,v,muted,total){return '<div class="suku-row'+(muted?' muted':'')+(total?' total':'')+'"><span>'+l+'</span><span class="v">'+v+'</span></div>';};
+var note=function(el,role,html){$(el).innerHTML='<div class="suku-alert '+role+'">'+html+'</div>';};
+
+var ids=["watt","tarif","hargaFil","hargaMesin","umurMesin","rawat","rateGagal","upah","transport","fixed","mFloor","mReco","mPrem","waktu","gram","pcs","kerja","tambahan","pasar"];
+var last={};
+
+function calc(){
+ var listrikMin=(val("watt")/1000)*val("tarif")/60;
+ var mesinMin=val("hargaMesin")/(Math.max(val("umurMesin"),1)*60)+val("rawat")/60;
+ $("asumsiCalc").innerHTML="Biaya listrik = <b>"+rp2(listrikMin)+"/menit</b> &nbsp;·&nbsp; penyusutan + perawatan mesin = <b>"+rp2(mesinMin)+"/menit</b>";
+
+ var waktu=val("waktu"),gram=val("gram"),pcs=Math.max(val("pcs"),1);
+ var fil=(gram/1000)*val("hargaFil");
+ var list=listrikMin*waktu, mes=mesinMin*waktu, sub=fil+list+mes;
+ var gagal=sub*val("rateGagal")/100;
+ var tenaga=val("kerja")*val("upah")/60;
+ var trans=val("transport"), tambah=val("tambahan")*pcs;
+ var total=sub+gagal+tenaga+trans+tambah;
+ var hpp=total/pcs;
+
+ $("pcsLabel").textContent="Satu kali cetak menghasilkan "+pcs+" pcs.";
+ $("breakdown").innerHTML=
+   row("Filamen",rp(fil))+row("Listrik",rp(list))+row("Penyusutan + perawatan mesin",rp(mes))+
+   row("↳ Subtotal produksi langsung",rp(sub),true)+row("Kegagalan &amp; buangan",rp(gagal))+
+   row("Tenaga kerja",rp(tenaga))+row("Transport / overhead",rp(trans))+row("Bahan tambahan",rp(tambah))+
+   row("Total biaya batch",rp(total),false,true);
+
+ var nama=$("namaProduk").value.trim();
+ $("hNamaProduk").textContent=nama?nama:"Produk belum diberi nama";
+ $("hHpp").textContent=rp(hpp);
+ $("hHppNote").textContent="Total batch "+rp(total)+" ÷ "+pcs+" pcs";
+
+ var floor=hpp*(1+val("mFloor")/100), reco=hpp*(1+val("mReco")/100), prem=hpp*(1+val("mPrem")/100);
+ var marg=function(p){return Math.round((p-hpp)/p*100)+"% margin · laba "+rp(p-hpp);};
+ $("pFloor").textContent=rp(floor);$("pFloorM").textContent=marg(floor);
+ $("pReco").textContent=rp(reco);$("pRecoM").textContent=marg(reco);
+ $("pPrem").textContent=rp(prem);$("pPremM").textContent=marg(prem);
+
+ var pasar=val("pasar");
+ if(pasar>0){
+  var lb=pasar-hpp,mg=Math.round(lb/pasar*100);
+  if(pasar<floor){note("pasarNote","bad","Harga pasar "+rp(pasar)+" <b>di bawah harga lantaimu</b> ("+rp(floor)+"). Ikut harga ini kamu tekor. Cari efisiensi (cetak lebih banyak sekaligus, filamen lebih murah) atau naikkan nilai jual lewat packing/branding.");}
+  else if(pasar<reco){note("pasarNote","warn","Harga pasar "+rp(pasar)+" di atas lantai tapi di bawah rekomendasi. Margin di harga ini <b>"+mg+"%</b> (laba "+rp(lb)+"/pcs). Aman untuk rebut pasar, tapi tipis.");}
+  else{note("pasarNote","ok","Harga pasar "+rp(pasar)+" nyaman. Margin di harga ini <b>"+mg+"%</b> (laba "+rp(lb)+"/pcs). Kamu bisa jual di rekomendasi "+rp(reco)+" dan tetap bersaing.");}
+ } else {$("pasarNote").innerHTML="";}
+
+ var labaPcs=reco-hpp;
+ var bepMesin=labaPcs>0?Math.ceil(val("hargaMesin")/labaPcs):null;
+ var bepBulan=labaPcs>0?Math.ceil(val("fixed")/labaPcs):null;
+ $("bepMesin").textContent=bepMesin?bepMesin.toLocaleString("id-ID")+" pcs":"—";
+ $("bepBulan").textContent=bepBulan?bepBulan.toLocaleString("id-ID")+" pcs":"—";
+ if(labaPcs>0){
+  var perhari=Math.ceil(bepBulan/26);
+  note("labaNote","ok","Di harga rekomendasi "+rp(reco)+", laba bersih <b>"+rp(labaPcs)+"/pcs</b>. Jual ±"+perhari+" pcs/hari (26 hari kerja) sudah menutup biaya tetap bulanan.");
+ } else {
+  note("labaNote","bad","Margin rekomendasi menghasilkan laba nol/negatif. Naikkan margin atau turunkan HPP.");
+ }
+
+ last={
+  tanggal:new Date().toISOString(),
+  namaProduk:nama||"(tanpa nama)",
+  hpp:Math.round(hpp),
+  hargaFloor:Math.round(floor),
+  hargaReco:Math.round(reco),
+  hargaPrem:Math.round(prem),
+  bepMesin:bepMesin||0,
+  bepBulan:bepBulan||0
+ };
+}
+
+ids.forEach(function(id){$(id).addEventListener("input",calc);});
+$("namaProduk").addEventListener("input",calc);
+calc();
+
+$("btnSave").addEventListener("click",function(){
+ var url=$("scriptUrl").value.trim();
+ if(!url){note("saveStatus","bad","Isi dulu URL Web App Google Apps Script di atas.");return;}
+ if(!last.namaProduk||last.namaProduk==="(tanpa nama)"){
+   var ok=confirm("Nama produk masih kosong, tetap simpan sebagai '(tanpa nama)'?");
+   if(!ok)return;
+ }
+ $("btnSave").disabled=true;
+ $("btnSave").textContent="Mengirim…";
+ fetch(url,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(last)
+ }).then(function(){
+   note("saveStatus","ok","Terkirim. Cek baris baru di spreadsheet kamu untuk memastikan.");
+ }).catch(function(){
+   note("saveStatus","bad","Gagal mengirim. Pastikan URL benar dan deployment sudah aktif.");
+ }).finally(function(){
+   $("btnSave").disabled=false;
+   $("btnSave").textContent="Simpan ke Spreadsheet";
+ });
+});
+})();
+</script>
+</body>
+</html>
