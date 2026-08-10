@@ -67,6 +67,15 @@ details.suku-card summary .suku-badge{font-size:11px;font-weight:600;background:
 }
 .suku-field input:focus{outline:none;border-color:var(--amber-dark);box-shadow:0 0 0 3px rgba(226,162,56,0.22)}
 .suku-field.suku-hero-field input{font-family:var(--font-display);font-weight:600;font-size:16px}
+.suku-field select{
+  width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);
+  font-family:var(--font-body);font-size:14px;color:var(--ink);background:#fff;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.suku-field select:focus{outline:none;border-color:var(--amber-dark);box-shadow:0 0 0 3px rgba(226,162,56,0.22)}
+.suku-field input.suku-tarif-display{background:var(--paper-2);color:#5C6B6A;margin-top:6px}
+.suku-field input#tarif{margin-top:6px}
+.suku-note-tiny{font-size:11px;color:#8A9694;margin:6px 0 0;line-height:1.5}
 
 .suku-note-inline{font-size:12px;color:#5C6B6A;margin:12px 0 0;line-height:1.7}
 .suku-note-inline b{color:var(--ink)}
@@ -166,7 +175,23 @@ details.suku-card summary .suku-badge{font-size:11px;font-weight:600;background:
     <p class="suku-helper" style="margin-top:10px">Atur sekali di awal. Angka-angka ini jarang berubah.</p>
     <div class="suku-grid">
       <div class="suku-field"><label>Daya printer (Watt)</label><input type="number" id="watt" value="95" step="1"></div>
-      <div class="suku-field"><label>Tarif listrik (Rp/kWh)</label><input type="number" id="tarif" value="1444.70" step="0.01"></div>
+      <div class="suku-field">
+        <label>Tarif listrik (Rp/kWh)</label>
+        <select id="dayaListrik">
+          <option value="415">450 VA (subsidi)</option>
+          <option value="605">900 VA (subsidi)</option>
+          <option value="1352">900 VA (non-subsidi / RTM)</option>
+          <option value="1444.70" selected>1.300 VA</option>
+          <option value="1444.70">2.200 VA</option>
+          <option value="1699.53">3.500–5.500 VA (R-2)</option>
+          <option value="1699.53">6.600 VA ke atas (R-3)</option>
+          <option value="1444.70">Bisnis kecil (B-1) 450VA–5.500VA</option>
+          <option value="">Lainnya / isi manual</option>
+        </select>
+        <input type="text" id="tarifDisplay" class="suku-tarif-display" readonly disabled>
+        <input type="number" id="tarif" value="1444.70" step="0.01" style="display:none">
+        <p class="suku-note-tiny">Tarif PLN non-subsidi, berlaku Jul–Sep 2026. Bisa berubah tiap triwulan — cek ulang di pln.co.id kalau sudah lama tidak update kalkulator ini.</p>
+      </div>
       <div class="suku-field"><label>Harga filamen (Rp/kg)</label><input type="number" id="hargaFil" value="200000" step="1000"></div>
       <div class="suku-field"><label>Harga mesin (Rp)</label><input type="number" id="hargaMesin" value="8700000" step="100000"></div>
       <div class="suku-field"><label>Umur pakai (jam cetak)</label><input type="number" id="umurMesin" value="8000" step="500"></div>
@@ -295,6 +320,20 @@ var note=function(el,role,html){$(el).innerHTML='<div class="suku-alert '+role+'
 var ids=["watt","tarif","hargaFil","hargaMesin","umurMesin","rawat","rateGagal","upah","transport","fixed","mFloor","mReco","mPrem","waktu","gram","pcs","kerja","tambahan","pasar"];
 var last={};
 
+function updateDayaListrik(){
+ var sel=$("dayaListrik"), v=sel.value;
+ if(v===""){
+  $("tarifDisplay").style.display="none";
+  $("tarif").style.display="";
+ } else {
+  $("tarif").value=v;
+  $("tarif").style.display="none";
+  $("tarifDisplay").style.display="";
+  $("tarifDisplay").value="Rp "+parseFloat(v).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+"/kWh";
+ }
+ calc();
+}
+
 function calc(){
  var listrikMin=(val("watt")/1000)*val("tarif")/60;
  var mesinMin=val("hargaMesin")/(Math.max(val("umurMesin"),1)*60)+val("rawat")/60;
@@ -361,7 +400,8 @@ function calc(){
 
 ids.forEach(function(id){$(id).addEventListener("input",calc);});
 $("namaProduk").addEventListener("input",calc);
-calc();
+$("dayaListrik").addEventListener("change",updateDayaListrik);
+updateDayaListrik();
 
 $("btnSave").addEventListener("click",function(){
  var url=$("scriptUrl").value.trim();
